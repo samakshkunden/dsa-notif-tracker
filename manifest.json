@@ -1,0 +1,18 @@
+{
+    "description":  "2-hour daily hard-capped Striver A2Z DSA sprint tracker with dynamic rollover",
+    "short_name":  "DSA Lockin",
+    "icons":  [
+                  {
+                      "purpose":  "any maskable",
+                      "type":  "image/svg+xml",
+                      "sizes":  "any",
+                      "src":  "./icon.svg"
+                  }
+              ],
+    "theme_color":  "#09090b",
+    "display":  "standalone",
+    "name":  "Sam DSA Lockin",
+    "background_color":  "#09090b",
+    "start_url":  "./",
+    "orientation":  "portrait-primary"
+}

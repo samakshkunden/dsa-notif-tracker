@@ -1,0 +1,1 @@
+powershell -NoProfile -Command "[IO.File]::WriteAllText(($env:USERPROFILE+'\Downloads\sam-dsa-lockin\app.js'), (Get-Clipboard -Raw))"

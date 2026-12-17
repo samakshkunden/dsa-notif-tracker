@@ -1,0 +1,1 @@
+powershell -NoProfile -Command "[IO.File]::WriteAllText(($env:USERPROFILE+'\Downloads\sam-dsa-lockin\data\a2z-sheet.js'), (Get-Clipboard -Raw))"
