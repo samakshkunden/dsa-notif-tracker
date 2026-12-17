@@ -1,1 +1,339 @@
-powershell -NoProfile -Command "[IO.File]::WriteAllText(($env:USERPROFILE+'\Downloads\sam-dsa-lockin\index.html'), (Get-Clipboard -Raw))"
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sam DSA Lockin" />
+  <meta name="description" content="2-hour daily hard-capped Striver A2Z DSA sprint planner with dynamic rollover and spaced repetition." />
+  <title>Sam DSA Lockin — 2h/Day A2Z Sprint Planner</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Sam DSA Lockin</span>
+          <span class="brand-sub">Planly · Striver A2Z</span>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-cap-card">
+        <div class="cap-card-row">
+          <span class="cap-label">DAILY HARD CAP</span>
+          <span class="cap-badge">120m / day</span>
+        </div>
+        <p class="cap-desc">Strict 2-hour max ceiling. Unfinished tasks automatically reflow forward without ever breaking 120m.</p>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="sprints">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Sprint Planner</span>
+          <span id="nav-sprint-badge" class="nav-pill">S1</span>
+        </button>
+        <button class="nav-item" data-view="sheet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Full A2Z Sheet</span>
+          <span id="nav-sheet-badge" class="nav-pill">0%</span>
+        </button>
+        <button class="nav-item" data-view="revision">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Revision Queue</span>
+          <span id="nav-revision-badge" class="nav-pill">0</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Roadmap &amp; Logs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-progress-box">
+          <div class="progress-box-head">
+            <span>A2Z Mastery</span>
+            <span id="sidebar-mastery-text" class="tabular">0 / 188</span>
+          </div>
+          <div class="progress-track">
+            <div id="sidebar-mastery-bar" class="progress-fill emerald" style="width: 0%"></div>
+          </div>
+          <div id="sidebar-eta-text" class="progress-box-sub">Est. completion: Day 47</div>
+        </div>
+
+        <div class="sidebar-actions-row">
+          <button id="load-demo-btn" class="btn btn-ghost btn-sm" title="Load realistic Day 4 progress">Demo Data</button>
+          <button id="reset-data-btn" class="btn btn-ghost btn-sm danger-text" title="Reset everything to Day 1">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-wrapper">
+      <!-- Sticky Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <h1 id="topbar-view-title" class="topbar-title">Sprint Planner</h1>
+            <span id="topbar-subtitle" class="topbar-subtitle">Striver A2Z · 2h Daily Lock-in</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Streak Counter Badge -->
+          <div id="streak-badge" class="streak-pill" title="Current study streak">
+            <span class="streak-flame">🔥</span>
+            <span id="streak-count" class="tabular">0d</span>
+          </div>
+
+          <!-- Quick Study Timer Pill -->
+          <div id="topbar-timer-pill" class="timer-pill" role="region" aria-label="Quick study timer">
+            <button id="topbar-timer-toggle" class="timer-pill-btn" title="Start / Pause timer">
+              <span id="topbar-timer-dot" class="timer-dot"></span>
+              <span id="topbar-timer-display" class="tabular">00:00</span>
+            </button>
+            <button id="topbar-timer-expand" class="timer-pill-expand" title="Open timer controls">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+
+          <!-- Notifications & PWA Setup Button -->
+          <button id="open-pwa-btn" class="btn btn-surface btn-sm pwa-trigger-btn" title="Reminders & PWA Phone Setup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="hide-xs">Alerts &amp; PWA</span>
+            <span id="reminder-active-dot" class="mini-dot hidden"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Expandable Quick Timer Popover Bar -->
+      <div id="timer-drawer" class="timer-drawer hidden">
+        <div class="timer-drawer-inner">
+          <div class="timer-drawer-meta">
+            <span class="timer-drawer-label">Live Lock-in Timer</span>
+            <select id="timer-day-select" class="input-select input-sm" aria-label="Timer target day"></select>
+            <select id="timer-task-select" class="input-select input-sm" aria-label="Timer target task"></select>
+          </div>
+          <div class="timer-drawer-controls">
+            <div id="timer-big-clock" class="timer-big-clock tabular">00:00:00</div>
+            <button id="timer-start-pause-btn" class="btn btn-primary btn-sm">Start</button>
+            <button id="timer-plus15-btn" class="btn btn-surface btn-sm">+15m</button>
+            <button id="timer-log-btn" class="btn btn-emerald btn-sm">Save to Day</button>
+            <button id="timer-reset-btn" class="btn btn-ghost btn-sm">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workspace + Right Panel Grid -->
+      <div class="workspace-grid">
+        <!-- Main Content Area -->
+        <main id="main-content" class="main-content">
+          <!-- Mobile Quick Summary Strip (visible on < 1024px) -->
+          <div id="mobile-summary-strip" class="mobile-summary-strip">
+            <div class="mobile-sum-card">
+              <div class="mobile-sum-top">
+                <span id="mob-today-badge" class="pill pill-blue">Day 1 · Sprint 1</span>
+                <span id="mob-sprint-pct" class="tabular muted-text">0% sprint</span>
+              </div>
+              <div class="mobile-sum-actions">
+                <button id="mob-review-sprint-btn" class="btn btn-primary btn-xs">Review sprint</button>
+                <button id="mob-revision-jump-btn" class="btn btn-surface btn-xs">Revision (<span id="mob-rev-count">0</span>)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic View Container -->
+          <div id="view-container"></div>
+        </main>
+
+        <!-- Right-hand Planly Summary Panel (Desktop) -->
+        <aside class="right-panel" aria-label="Sprint Summary">
+          <!-- Today / Sprint Badge Card -->
+          <section class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <span class="eyebrow">TODAY'S FOCUS</span>
+                <h2 id="rp-today-title" class="panel-title">Day 1</h2>
+              </div>
+              <span id="rp-sprint-badge" class="pill pill-blue">Sprint 1</span>
+            </div>
+            <div id="rp-today-date" class="panel-subdate">Thu, Dec 17 · 120m Hard Cap</div>
+
+            <div class="today-metrics-row">
+              <div class="mini-stat">
+                <span class="mini-stat-label">Scheduled</span>
+                <span id="rp-today-allocated" class="mini-stat-val tabular">0m</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Done</span>
+                <span id="rp-today-done" class="mini-stat-val tabular">0 / 0</span>
+              </div>
+              <div class="mini-stat">
+                <span class="mini-stat-label">Logged</span>
+                <span id="rp-today-logged" class="mini-stat-val tabular">0m</span>
+              </div>
+            </div>
+
+            <div class="progress-track mt-12">
+              <div id="rp-today-bar" class="progress-fill blue" style="width: 0%"></div>
+            </div>
+
+            <div class="rp-timer-box">
+              <div class="rp-timer-head">
+                <span class="eyebrow">STUDY TIMER</span>
+                <span id="rp-timer-clock" class="tabular rp-clock">00:00</span>
+              </div>
+              <div class="rp-timer-btns">
+                <button id="rp-timer-toggle" class="btn btn-primary btn-xs flex-1">Start</button>
+                <button id="rp-timer-plus15" class="btn btn-surface btn-xs">+15m</button>
+                <button id="rp-timer-save" class="btn btn-emerald btn-xs">Log</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sprint Completion Card -->
+          <section class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <span class="eyebrow">SPRINT COMPLETION</span>
+                <h3 id="rp-sprint-heading" class="panel-title">Sprint 1 (Days 1–7)</h3>
+              </div>
+              <span id="rp-sprint-percent" class="sprint-pct-badge tabular">0%</span>
+            </div>
+
+            <div class="progress-track mt-10">
+              <div id="rp-sprint-bar" class="progress-fill emerald" style="width: 0%"></div>
+            </div>
+
+            <div class="rp-sprint-stats">
+              <div class="rp-kv">
+                <span>Tasks completed</span>
+                <strong id="rp-sprint-tasks" class="tabular">0 / 0</strong>
+              </div>
+              <div class="rp-kv">
+                <span>Time spent / Allocated</span>
+                <strong id="rp-sprint-time" class="tabular">0m / 14h 0m</strong>
+              </div>
+              <div class="rp-kv">
+                <span>Roadmap end date</span>
+                <strong id="rp-roadmap-end" class="tabular">—</strong>
+              </div>
+            </div>
+
+            <button id="rp-review-sprint-btn" class="btn btn-primary btn-block mt-14">
+              Review sprint
+            </button>
+          </section>
+
+          <!-- Revision List Card -->
+          <section class="panel-card">
+            <div class="panel-card-header">
+              <div>
+                <span class="eyebrow">SPACED REPETITION</span>
+                <h3 class="panel-title">Revision list</h3>
+              </div>
+              <span id="rp-revision-count" class="pill pill-amber">0 due</span>
+            </div>
+
+            <div id="rp-revision-list" class="rp-revision-list">
+              <!-- Populated by JS -->
+            </div>
+
+            <button id="rp-open-revision-btn" class="btn btn-surface btn-block btn-sm mt-10">
+              Open Revision Queue
+            </button>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Sprint Performance Modal -->
+  <div id="sprint-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="sprint-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">SPRINT PERFORMANCE ANALYTICS</span>
+          <h2 id="sprint-modal-title" class="modal-title">Sprint 1 Review</h2>
+        </div>
+        <div class="modal-header-actions">
+          <select id="sprint-modal-select" class="input-select input-sm" aria-label="Select Sprint"></select>
+          <button class="icon-btn modal-close" data-close="sprint-modal" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="sprint-modal-body" class="modal-body">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Reminders & PWA Setup Modal -->
+  <div id="pwa-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">DUOLINGO-STYLE STREAK ALERTS &amp; INSTALL</span>
+          <h2 id="pwa-modal-title" class="modal-title">Reminders &amp; Phone PWA Setup</h2>
+        </div>
+        <button class="icon-btn modal-close" data-close="pwa-modal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="pwa-modal-body" class="modal-body">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 120m Cap Override / Confirm Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="modal-title">Confirm Action</h2>
+        <button class="icon-btn modal-close" data-close="confirm-modal" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" class="modal-message"></p>
+        <div class="modal-footer-btns">
+          <button id="confirm-cancel-btn" class="btn btn-surface">Cancel</button>
+          <button id="confirm-ok-btn" class="btn btn-primary">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data/a2z-sheet.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
+```
